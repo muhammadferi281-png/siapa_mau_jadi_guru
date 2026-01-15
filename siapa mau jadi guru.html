@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siapa Mau Jadi Guru by MF</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(270deg, #0f172a, #1e1b4b, #312e81);
+            background-size: 600% 600%;
+            animation: gradientBG 16s ease infinite;
+        }
+        .lozenge {
+            clip-path: polygon(10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%, 0% 50%);
+        }
+        .ladder-item.current {
+            background-color: #f59e0b; /* amber-500 */
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #f59e0b;
+        }
+        .ladder-item.safe {
+            background-color: #16a34a; /* green-600 */
+            color: white;
+        }
+        .lifeline-used {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: scale(0.9);
+        }
+        .answer-btn.selected {
+            animation: selected-pulse 1.5s infinite;
+            background-color: #f59e0b !important;
+            color: #1e293b !important;
+        }
+        .answer-btn.correct {
+            animation: correct-pulse 1s ease-in-out;
+            background-color: #22c55e !important; /* green-500 */
+            color: white !important;
+        }
+        .answer-btn.incorrect {
+            animation: incorrect-shake 0.5s ease-in-out;
+            background-color: #ef4444 !important; /* red-500 */
+            color: white !important;
+        }
+        @keyframes gradientBG {
+            0%{background-position:0% 50%}
+            50%{background-position:100% 50%}
+            100%{background-position:0% 50%}
+        }
+        @keyframes selected-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        @keyframes correct-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        @keyframes incorrect-shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen flex items-center justify-center p-4">
+
+    <div id="game-container" class="w-full max-w-6xl mx-auto">
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-amber-400">Siapa Mau Jadi Guru</h1>
+            <p class="text-2xl font-semibold mt-2">by MF</p>
+            <p class="mt-6 text-lg max-w-2xl mx-auto">Selamat datang di kuis untuk para calon pendidik bangsa. Jawab 10 pertanyaan dengan benar untuk meraih predikat tertinggi: <strong>Guru Inspiratif</strong>. Siap?</p>
+            <button id="start-btn" class="mt-8 bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-12 rounded-full text-xl transition-transform transform hover:scale-105">
+                Mulai Kuis
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                
+                <!-- Main Quiz Area -->
+                <div class="lg:col-span-3 bg-slate-800/50 backdrop-blur-sm p-6 rounded-2xl shadow-lg">
+                    <!-- Lifelines -->
+                    <div id="lifelines" class="flex justify-center md:justify-end space-x-4 mb-6">
+                        <button data-lifeline="fiftyFifty" class="lifeline-btn bg-indigo-600 hover:bg-indigo-700 p-3 rounded-full transition-all flex items-center justify-center font-bold text-lg" title="50:50">
+                           50:50
+                        </button>
+                        <button data-lifeline="askAudience" class="lifeline-btn bg-indigo-600 hover:bg-indigo-700 p-3 rounded-full transition-all" title="Tanya Audiens">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </button>
+                        <button data-lifeline="askExpert" class="lifeline-btn bg-indigo-600 hover:bg-indigo-700 p-3 rounded-full transition-all" title="Tanya Ahli">
+                           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m21.64 21.5-2.18-2.18m0 0a2.5 2.5 0 1 0-3.54-3.54 2.5 2.5 0 0 0 3.54 3.54z"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Question -->
+                    <div id="question-container" class="bg-indigo-900 text-center p-6 rounded-xl min-h-[120px] flex items-center justify-center">
+                        <p id="question-text" class="text-xl md:text-2xl font-semibold"></p>
+                    </div>
+
+                    <!-- Answers -->
+                    <div id="answers-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                        <!-- Answer buttons will be generated here -->
+                    </div>
+                </div>
+
+                <!-- Competency Ladder -->
+                <div id="ladder-container" class="bg-slate-800/50 backdrop-blur-sm p-4 rounded-2xl shadow-lg flex flex-col-reverse justify-end">
+                    <!-- Ladder items will be generated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen" class="hidden text-center">
+            <h2 class="text-3xl md:text-5xl font-bold text-amber-400">Permainan Selesai!</h2>
+            <p id="end-message" class="mt-4 text-xl">Anda berhasil mencapai level:</p>
+            <p id="final-level" class="text-4xl font-bold my-4"></p>
+            <button id="restart-btn" class="mt-8 bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-12 rounded-full text-xl transition-transform transform hover:scale-105">
+                Main Lagi
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Scripts moved to the end of body for proper loading -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <script>
+        window.onload = function() {
+            // --- DATA PERTANYAAN ---
+            const questions = [
+                { question: "Teori belajar yang menekankan pada perubahan tingkah laku sebagai hasil dari interaksi stimulus-respons adalah...", options: ["Konstruktivisme", "Behaviorisme", "Kognitivisme", "Humanisme"], answer: 1 },
+                { question: "Siapakah tokoh pendidikan Indonesia yang terkenal dengan semboyan 'Ing Ngarso Sung Tulodo, Ing Madyo Mangun Karso, Tut Wuri Handayani'?", options: ["Mohammad Hatta", "Soekarno", "Ki Hajar Dewantara", "R.A. Kartini"], answer: 2 },
+                { question: "Penilaian yang dilakukan di akhir periode pembelajaran untuk mengukur pencapaian hasil belajar siswa disebut...", options: ["Asesmen Formatif", "Asesmen Diagnostik", "Asesmen Sumatif", "Asesmen Otentik"], answer: 2 },
+                { question: "Menurut taksonomi Bloom ranah kognitif, level tertinggi dari proses berpikir adalah...", options: ["Menganalisis", "Mengevaluasi", "Mencipta", "Menerapkan"], answer: 2 },
+                { question: "Model pembelajaran yang menuntut siswa untuk menghasilkan sebuah produk/proyek dalam kurun waktu tertentu adalah...", options: ["Problem-Based Learning", "Discovery Learning", "Project-Based Learning", "Inquiry Learning"], answer: 2 },
+                { question: "Dalam Kurikulum Merdeka, pendekatan pembelajaran yang disesuaikan dengan tingkat capaian dan kebutuhan belajar murid disebut...", options: ["Pembelajaran Terdiferensiasi", "Pembelajaran Kontekstual", "Pembelajaran Tematik", "Pembelajaran Terpadu"], answer: 0 },
+                { question: "Kemampuan guru untuk mengelola interaksi belajar-mengajar, sumber belajar, dan lingkungan fisik kelas disebut kompetensi...", options: ["Profesional", "Pedagogik", "Sosial", "Kepribadian"], answer: 1 },
+                { question: "Tahap perkembangan kognitif anak usia 7-11 tahun menurut Jean Piaget, adalah tahap...", options: ["Sensorimotor", "Praoperasional", "Operasional Konkret", "Operasional Formal"], answer: 2 },
+                { question: "Istilah 'scaffolding' dalam teori belajar Vygotsky merujuk pada...", options: ["Hukuman untuk kesalahan siswa", "Pemberian kebebasan penuh pada siswa", "Bantuan sementara dari guru kepada siswa", "Pengujian tanpa pemberitahuan"], answer: 2 },
+                { question: "Kecerdasan untuk memahami diri sendiri, menurut Howard Gardner adalah kecerdasan...", options: ["Interpersonal", "Intrapersonal", "Kinestetik", "Eksistensial"], answer: 1 }
+            ];
+
+            // --- KONFIGURASI JENJANG KOMPETENSI ---
+            const competencyLevels = [ "Mahasiswa Baru", "Asisten Riset", "Penyusun RPP", "Guru Magang", "Guru Muda", "Guru Profesional", "Guru Penggerak", "Guru Ahli", "Guru Inovator", "Guru Inspiratif" ];
+            const safePoints = [4, 9];
+
+            // --- ELEMEN DOM ---
+            const startScreen = document.getElementById('start-screen');
+            const quizScreen = document.getElementById('quiz-screen');
+            const endScreen = document.getElementById('end-screen');
+            const startBtn = document.getElementById('start-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const questionText = document.getElementById('question-text');
+            const answersContainer = document.getElementById('answers-container');
+            const ladderContainer = document.getElementById('ladder-container');
+            const finalLevelText = document.getElementById('final-level');
+            const endMessage = document.getElementById('end-message');
+            
+            // --- STATE PERMAINAN & AUDIO ---
+            let currentQuestionIndex, lifelines, gameActive;
+            let audioReady = false;
+            const sounds = {};
+            
+            // --- INISIALISASI AUDIO ---
+            const initAudio = () => {
+                if (audioReady || typeof Tone === 'undefined') return;
+                Tone.start();
+                sounds.start = new Tone.Synth({ oscillator: { type: 'fatsawtooth', count: 3, spread: 30 }, envelope: { attack: 0.01, decay: 0.4, sustain: 0.2, release: 0.4 } }).toDestination();
+                sounds.select = new Tone.MembraneSynth({ pitchDecay: 0.01, octaves: 2, envelope: { attack: 0.001, decay: 0.3, sustain: 0 } }).toDestination();
+                sounds.correct = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.01, decay: 0.2, sustain: 0.1, release: 0.1 } }).toDestination();
+                sounds.incorrect = new Tone.Synth({ oscillator: { type: 'square', }, volume: -8, envelope: { attack: 0.01, decay: 0.3, sustain: 0, release: 0.2 } }).toDestination();
+                sounds.lifeline = new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.01, decay: 0.2, sustain: 0.1, release: 0.1 } }).toDestination();
+                sounds.safePoint = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "triangle" }, envelope: { attack: 0.01, decay: 0.5, sustain: 0.2, release: 0.4 } }).toDestination();
+                sounds.win = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "fatsawtooth" }, envelope: { attack: 0.1, decay: 1.5, sustain: 0.2, release: 1 } }).toDestination();
+                audioReady = true;
+            };
+            
+            // --- FUNGSI UTAMA ---
+            function initGame() {
+                currentQuestionIndex = 0;
+                lifelines = { fiftyFifty: false, askExpert: false, askAudience: false };
+                gameActive = true;
+                
+                startScreen.classList.add('hidden');
+                endScreen.classList.add('hidden');
+                quizScreen.classList.remove('hidden');
+
+                document.querySelectorAll('.lifeline-btn').forEach(btn => btn.classList.remove('lifeline-used'));
+                buildLadder();
+                displayQuestion();
+            }
+
+            function buildLadder() {
+                ladderContainer.innerHTML = '';
+                competencyLevels.forEach((level, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'ladder-item p-2 text-center rounded-md transition-all duration-300 font-semibold';
+                    item.dataset.level = index;
+                    item.textContent = `${index + 1}. ${level}`;
+                    if (safePoints.includes(index)) item.classList.add('safe');
+                    ladderContainer.appendChild(item);
+                });
+            }
+
+            function updateLadder() {
+                document.querySelectorAll('.ladder-item').forEach(item => item.classList.remove('current'));
+                const currentLevelItem = document.querySelector(`.ladder-item[data-level='${currentQuestionIndex}']`);
+                if (currentLevelItem) currentLevelItem.classList.add('current');
+            }
+
+            function displayQuestion() {
+                if (currentQuestionIndex >= questions.length) {
+                    winGame();
+                    return;
+                }
+                gameActive = true;
+                updateLadder();
+                const q = questions[currentQuestionIndex];
+                questionText.textContent = q.question;
+                answersContainer.innerHTML = '';
+                q.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'answer-btn lozenge w-full p-4 text-lg font-semibold bg-indigo-600 hover:bg-indigo-500 transition-all duration-200';
+                    button.innerHTML = `<span class="text-amber-400">${String.fromCharCode(65 + index)}:</span> ${option}`;
+                    button.dataset.index = index;
+                    button.onclick = () => selectAnswer(button);
+                    answersContainer.appendChild(button);
+                });
+            }
+
+            function selectAnswer(button) {
+                if (!gameActive) return;
+                gameActive = false;
+                if (audioReady) sounds.select?.triggerAttackRelease("C3", "8n");
+                button.classList.add('selected');
+
+                setTimeout(() => {
+                    const selectedIndex = parseInt(button.dataset.index);
+                    const correctIndex = questions[currentQuestionIndex].answer;
+                    
+                    button.classList.remove('selected');
+
+                    if (selectedIndex === correctIndex) {
+                        const isSafePoint = safePoints.includes(currentQuestionIndex);
+                        if (audioReady) {
+                            if(isSafePoint) {
+                                sounds.safePoint?.triggerAttackRelease(["C4", "E4", "G4", "C5"], "0.5s");
+                            } else {
+                                sounds.correct?.triggerAttackRelease("C5", "0.2s");
+                            }
+                        }
+                        
+                        button.classList.add('correct');
+                        setTimeout(() => {
+                            currentQuestionIndex++;
+                            displayQuestion();
+                        }, 2000);
+                    } else {
+                        if (audioReady) sounds.incorrect?.triggerAttackRelease("G2", "0.3s");
+                        button.classList.add('incorrect');
+                        const correctButton = document.querySelector(`.answer-btn[data-index='${correctIndex}']`);
+                        correctButton.classList.add('correct');
+                        setTimeout(endGame, 3000);
+                    }
+                }, 2000);
+            }
+
+            function useLifeline(e) {
+                const type = e.currentTarget.dataset.lifeline;
+                if (lifelines[type] || !gameActive) return;
+                
+                lifelines[type] = true;
+                e.currentTarget.classList.add('lifeline-used');
+                if (audioReady) sounds.lifeline?.triggerAttackRelease("A4", "16n");
+                
+                if (type === 'fiftyFifty') {
+                    handleFiftyFifty();
+                }
+                // Untuk 'askAudience' dan 'askExpert', tidak ada aksi otomatis lagi.
+                // Hanya tombol menjadi non-aktif dan suara dimainkan.
+            }
+
+            function handleFiftyFifty() {
+                const correctIndex = questions[currentQuestionIndex].answer;
+                const wrongAnswers = [];
+                for (let i = 0; i < 4; i++) if (i !== correctIndex) wrongAnswers.push(i);
+                wrongAnswers.sort(() => Math.random() - 0.5);
+                const toRemove = [wrongAnswers[0], wrongAnswers[1]];
+                document.querySelectorAll('.answer-btn').forEach(btn => {
+                    if (toRemove.includes(parseInt(btn.dataset.index))) {
+                        btn.style.opacity = '0.3';
+                        btn.disabled = true;
+                    }
+                });
+            }
+
+            function endGame() {
+                quizScreen.classList.add('hidden');
+                endScreen.classList.remove('hidden');
+
+                // Indeks dari pertanyaan terakhir yang dijawab benar adalah `currentQuestionIndex - 1`
+                const lastCorrectIndex = currentQuestionIndex - 1;
+                let lastSafeLevelIndex = -1;
+
+                // Cari titik aman tertinggi yang sudah dilewati
+                for (let i = 0; i < safePoints.length; i++) {
+                    if (lastCorrectIndex >= safePoints[i]) {
+                        lastSafeLevelIndex = safePoints[i];
+                    }
+                }
+
+                if (lastSafeLevelIndex !== -1) {
+                    // Jika peserta sudah melewati setidaknya satu titik aman
+                    endMessage.textContent = `Anda kembali ke titik aman terakhir pada level:`;
+                    finalLevelText.textContent = competencyLevels[lastSafeLevelIndex];
+                } else {
+                    // Jika belum ada titik aman yang dilewati
+                    endMessage.textContent = "Sayang sekali, Anda belum mencapai titik aman.";
+                    finalLevelText.textContent = "Coba Lagi!";
+                }
+            }
+            
+            function winGame() {
+                if(audioReady) sounds.win?.triggerAttackRelease(["C4", "G4", "C5", "E5", "G5"], "2s");
+                quizScreen.classList.add('hidden');
+                endScreen.classList.remove('hidden');
+                finalLevelText.textContent = competencyLevels[competencyLevels.length - 1];
+                endMessage.innerHTML = `Luar Biasa! Anda telah menjawab semua pertanyaan dengan benar dan meraih predikat tertinggi:`;
+            }
+
+            // --- EVENT LISTENERS ---
+            document.body.addEventListener('click', initAudio, { once: true });
+
+            startBtn.addEventListener('click', () => {
+                initAudio(); 
+                if (audioReady) {
+                    sounds.start.triggerAttackRelease("C3", "0.5s");
+                }
+                initGame();
+            });
+            restartBtn.addEventListener('click', () => {
+                 endScreen.classList.add('hidden');
+                 startScreen.classList.remove('hidden');
+            });
+            document.querySelectorAll('.lifeline-btn').forEach(btn => btn.addEventListener('click', useLifeline));
+        }
+    </script>
+</body>
+</html>
